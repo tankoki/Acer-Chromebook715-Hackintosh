@@ -37,7 +37,7 @@ OpenCore EFI, custom audio driver (`KblAVSAudio`), and Chromebook keyboard/backl
 ### Known Limitations
 - **System Sleep (S3)**: `EmeraldSDHC.kext` (experimental eMMC driver) frequently fails `setPowerState` on S3 wake. Recommended `pmset` policy: disable system sleep (`sleep 0`, `disablesleep 1`, `disksleep 0`, `hibernatemode 0`) and use display sleep only.
 - **HiDPI on 1080p**: macOS 15 Sequoia restricts native 2× HiDPI overrides on 1080p Intel panels; use **BetterDisplay** if virtual HiDPI scaling is needed.
-- **3.5mm / Multi-client Audio**: Minor transient noise when system sound effects mix with video playback.
+- **3.5mm / Multi-client Audio**: Rare, brief transient pop may occur if multiple clients mix simultaneously (mitigated by 10 ms soft fade-in and `SafetyOffset = 1024` in `KblAVSAudioPlugin`).
 
 ---
 
