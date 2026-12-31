@@ -1,0 +1,39 @@
+KblAVSAudio
+Copyright (c) 2026 DexterSLamb
+Licensed under BSD-3-Clause (see LICENSE).
+
+This product includes and/or is derived from the following third-party
+components, each under its own license:
+
+1. Apple AudioServerPlugIn sample ("NullAudio")
+   File: plugin/KblAVSAudioPlugin.c
+   This file is derived from Apple's NullAudio / SimpleAudioDriver
+   AudioServerPlugIn sample and remains subject to Apple's sample-code
+   license, reproduced verbatim at the top of that file.
+   Copyright (C) 2013 Apple Inc. All Rights Reserved.
+
+2. Intel AudioDSP (AVS) base firmware — Skylake platforms
+   File: kext/KblAVSAudio/Firmware/dsp_basefw.bin
+   Intel AudioDSP base firmware, redistributed unmodified from the
+   linux-firmware project. This binary is embedded into the compiled kext
+   (see kext/KblAVSAudio/firmware_embed.s).
+   Licensed under the Intel Binary Firmware Release Licence — full text in
+   LICENSE.intel-avs. Redistribution in binary form, without modification,
+   is permitted; no reverse engineering, decompilation, or disassembly.
+   Copyright (c) 2014-15 Intel Corporation.
+   Upstream: https://gitlab.com/kernel-firmware/linux-firmware (intel/avs/skl/)
+
+3. NHLT audio-endpoint configuration blobs
+   Files: kext/KblAVSAudio/Firmware/dmic_blob.bin, ssp0_blob.bin
+   Digital-microphone and SSP0 gateway configuration extracted from the
+   target machine's own NHLT ACPI firmware table. These are device-specific
+   hardware-configuration data (not a third-party software work), embedded
+   into the kext to program the DSP DMA gateways.
+
+4. Hardware register / protocol references
+   Comments in the source attribute specific register values, IPC4 wire-format
+   values, and DSP-boot / codec init sequences to the upstream Linux kernel
+   drivers (e.g. sound/soc/intel/avs/, sound/soc/codecs/da7219.c,
+   sound/soc/codecs/max98373.c) and to the author's C1030 SOF driver. These
+   are factual descriptions of the hardware and the AVS/IPC4 ABI, reimplemented
+   independently — not copied code.
