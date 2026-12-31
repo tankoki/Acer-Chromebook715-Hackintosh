@@ -241,6 +241,8 @@ static dispatch_source_t		gIdleSilenceTimer				= NULL;
 static UInt64					gHWClock_TotalFrames			= 0;
 static UInt32					gHWClock_LastDPIBFrames			= 0;
 static UInt32					gPlaybackStartFrameOffset		= 0;
+#define kKblAVS_FadeInFrames	480		// 10 ms soft ramp at 48 kHz
+static UInt32					gFadeInFramesRemaining			= 0;
 
 static const UInt32				kDataSource_NumberItems			= 1;
 #define							kDataSource_ItemNamePattern		"Internal Speaker"
@@ -3993,6 +3995,11 @@ static OSStatus	KblAVS_StartIO(AudioServerPlugInDriverRef inDriver, AudioObjectI
 		gDevice_AnchorHostTime = mach_absolute_time();
 		gHWClock_TotalFrames = 0;
 		gHWClock_LastDPIBFrames = 0;
+		gFadeInFramesRemaining = kKblAVS_FadeInFrames;
+		if(gSharedBuffer != NULL && gSharedBufferSize > 0)
+		{
+			memset(gSharedBuffer, 0, gSharedBufferSize);
+		}
 		atomic_store_explicit(&gLastWriteMixNs, clock_gettime_nsec_np(CLOCK_UPTIME_RAW), memory_order_relaxed);
 		atomic_store_explicit(&gSharedBufferDirty, false, memory_order_release);
 
@@ -4317,7 +4324,14 @@ static OSStatus	KblAVS_DoIOOperation(AudioServerPlugInDriverRef inDriver, AudioO
 			//	First part (from frameOffset to end or buffer boundary)
 			for(UInt32 i = 0; i < firstPart * 2; i++)
 			{
-				Float32 v = src[i] * gain;
+				Float32 ramp = 1.0f;
+				if(gFadeInFramesRemaining > 0)
+				{
+					UInt32 done = kKblAVS_FadeInFrames - gFadeInFramesRemaining;
+					ramp = (Float32)done / (Float32)kKblAVS_FadeInFrames;
+					if((i & 1) == 1) { gFadeInFramesRemaining--; }
+				}
+				Float32 v = src[i] * gain * ramp;
 				if(v > 1.0f) v = 1.0f;
 				if(v < -1.0f) v = -1.0f;
 				dst[frameOffset * 2 + i] = (int16_t)(v * 32767.0f);
@@ -4329,7 +4343,14 @@ static OSStatus	KblAVS_DoIOOperation(AudioServerPlugInDriverRef inDriver, AudioO
 				src += firstPart * 2;
 				for(UInt32 i = 0; i < secondPart * 2; i++)
 				{
-					Float32 v = src[i] * gain;
+					Float32 ramp = 1.0f;
+					if(gFadeInFramesRemaining > 0)
+					{
+						UInt32 done = kKblAVS_FadeInFrames - gFadeInFramesRemaining;
+						ramp = (Float32)done / (Float32)kKblAVS_FadeInFrames;
+						if((i & 1) == 1) { gFadeInFramesRemaining--; }
+					}
+					Float32 v = src[i] * gain * ramp;
 					if(v > 1.0f) v = 1.0f;
 					if(v < -1.0f) v = -1.0f;
 					dst[i] = (int16_t)(v * 32767.0f);
